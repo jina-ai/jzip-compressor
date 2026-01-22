@@ -1,0 +1,5 @@
+jzip
+*.bin
+*.jz
+*.o
+.DS_Store
