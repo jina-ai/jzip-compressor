@@ -1,10 +1,12 @@
 # jzip
 
-![jzip pipeline](pipeline.png)
-
 Lossless compression for unit-norm embedding vectors using spherical coordinates.
 
 Achieves ~1.5x compression on float32 embeddings by exploiting the geometric structure of normalized vectors.
+
+![jzip pipeline](pipeline.png)
+
+
 
 ## Build
 
