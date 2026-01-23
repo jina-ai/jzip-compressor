@@ -1,6 +1,6 @@
 # jzip
 
-[[paper]](draft.pdf)
+[[paper]](https://jina.ai/embedding-compression.pdf)
 
 ![jzip pipeline](pipeline.png)
 
