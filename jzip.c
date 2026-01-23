@@ -63,23 +63,26 @@ static void cartesian_to_spherical(const float * restrict x, float * restrict an
             if (val < -1.0) val = -1.0;
             a[i] = (float)acos(val);
         }
-        a[d - 2] = atan2f(v[d - 1], v[d - 2]);
+        a[d - 2] = (float)atan2((double)v[d - 1], (double)v[d - 2]);
     }
 
     free(r2);
 }
 
+// Use double precision internally to reduce reconstruction error from ~3e-7 to ~7e-8
 static void spherical_to_cartesian(const float * restrict ang, float * restrict x, uint32_t n, uint32_t d) {
     for (uint32_t row = 0; row < n; row++) {
         const float *a = ang + row * (d - 1);
         float *v = x + row * d;
-        float s = 1.0f;
+        double s = 1.0;
         for (uint32_t i = 0; i < d - 2; i++) {
-            v[i] = s * cosf(a[i]);
-            s *= sinf(a[i]);
+            double angle = (double)a[i];
+            v[i] = (float)(s * cos(angle));
+            s *= sin(angle);
         }
-        v[d - 2] = s * cosf(a[d - 2]);
-        v[d - 1] = s * sinf(a[d - 2]);
+        double last_angle = (double)a[d - 2];
+        v[d - 2] = (float)(s * cos(last_angle));
+        v[d - 1] = (float)(s * sin(last_angle));
     }
 }
 
