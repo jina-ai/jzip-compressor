@@ -1,12 +1,11 @@
 # jzip
 
-[[paper]](https://jina.ai/embedding-compression.pdf)
+Near-lossless compression for unit-norm embedding vectors using spherical coordinates, 1.5x compression ratio.
+
+> [!NOTE]
+> Near-lossless means the reconstruction error is below 1e-7 (the float32 machine epsilon). So indistinguishable at float32 precision, but we still can't call it bit-exact. [Read our paper for more details](https://jina.ai/embedding-compression.pdf).
 
 ![jzip pipeline](pipeline.png)
-
-Compression for unit-norm embedding vectors using spherical coordinates.
-
-Achieves ~1.5x compression on float32 embeddings by exploiting the geometric structure of normalized vectors.
 
 
 
