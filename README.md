@@ -4,7 +4,7 @@
 
 ![jzip pipeline](pipeline.png)
 
-Lossless compression for unit-norm embedding vectors using spherical coordinates.
+Compression for unit-norm embedding vectors using spherical coordinates.
 
 Achieves ~1.5x compression on float32 embeddings by exploiting the geometric structure of normalized vectors.
 
@@ -100,4 +100,4 @@ The input embeddings must be unit-normalized (L2 norm = 1).
 3. Byte-shuffle to group IEEE 754 exponent bytes
 4. Compress with zstd
 
-Decompression reverses these steps exactly. Reconstruction error is ~3e-7, within float32 precision.
+Decompression reverses these steps. Reconstruction error is ~7e-8, below float32 machine epsilon.
