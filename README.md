@@ -20,11 +20,44 @@ brew install zstd
 # Ubuntu/Debian
 apt install libzstd-dev
 
-# Build
+# Build CLI tool
 make
 ```
 
-## Usage
+## Python Installation
+
+Install the Python bindings to use jzip directly with NumPy arrays:
+
+```bash
+pip install .
+
+# Or for development
+pip install -e .
+```
+
+## Python Usage
+
+```python
+import numpy as np
+from jzip import cartesian_to_spherical, spherical_to_cartesian
+
+# Create unit-normalized vectors
+x = np.random.randn(1000, 128).astype(np.float32)
+x /= np.linalg.norm(x, axis=1, keepdims=True)
+
+# Convert to spherical angles (n, d) -> (n, d-1)
+angles = cartesian_to_spherical(x)
+
+# Convert back to Cartesian (n, d-1) -> (n, d)
+x_reconstructed = spherical_to_cartesian(angles)
+
+# Reconstruction error is ~7e-8
+error = np.abs(x - x_reconstructed).max()
+```
+
+The functions automatically handle dtype conversion (float64 → float32) and non-contiguous arrays.
+
+## CLI Usage
 
 ```bash
 # Compress: input.bin (N vectors of D dimensions) -> output.jz
@@ -51,36 +84,39 @@ jzip -d compressed.jz restored.bin
 
 ## Python/NumPy Integration
 
-Export embeddings to binary format:
-
-```python
-import numpy as np
-
-# Ensure float32 and unit-normalized
-embeddings = embeddings.astype(np.float32)
-embeddings = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
-
-# Save to binary
-embeddings.tofile('embeddings.bin')
-n, d = embeddings.shape  # use these for jzip -c
-```
-
-With sentence-transformers:
+Using the Python bindings (recommended):
 
 ```python
 from sentence_transformers import SentenceTransformer
+from jzip import cartesian_to_spherical, spherical_to_cartesian
 import numpy as np
 
 model = SentenceTransformer('all-MiniLM-L6-v2')
 embeddings = model.encode(texts).astype(np.float32)
-embeddings = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
-embeddings.tofile('embeddings.bin')
-# jzip -c embeddings.bin out.jz {len(texts)} {model.get_sentence_embedding_dimension()}
+embeddings /= np.linalg.norm(embeddings, axis=1, keepdims=True)
+
+# Compress: store angles instead of full vectors (saves ~1/d of storage)
+angles = cartesian_to_spherical(embeddings)
+np.save('compressed.npy', angles)
+
+# Decompress: reconstruct original embeddings
+angles = np.load('compressed.npy')
+embeddings = spherical_to_cartesian(angles)
 ```
 
-Load decompressed embeddings back:
+Using the CLI with binary files:
 
 ```python
+import numpy as np
+
+# Export to binary for CLI
+embeddings = embeddings.astype(np.float32)
+embeddings /= np.linalg.norm(embeddings, axis=1, keepdims=True)
+embeddings.tofile('embeddings.bin')
+n, d = embeddings.shape  # use these for jzip -c
+
+# After: jzip -c embeddings.bin out.jz N D
+# After: jzip -d out.jz restored.bin
 restored = np.fromfile('restored.bin', dtype=np.float32).reshape(n, d)
 ```
 

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "numpy>=1.20"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jzip"
+version = "0.1.0"
+description = "Fast coordinate transformations for vector compression"
+requires-python = ">=3.8"
+dependencies = ["numpy"]
+
+[tool.setuptools]
+py-modules = ["jzip"]
